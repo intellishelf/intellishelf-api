@@ -154,14 +154,16 @@ Api/Controllers|Contracts/{Feature}|Mappers
 
 The API runs against one of two databases. Use local DB unless the task needs live data.
 
-**Local DB** works on a developer machine and in cloud sessions. `scripts/local-up.sh` starts MongoDB and Azurite in Docker and waits until they are ready. Then override both connection strings, because the configured ones may be live:
+**Local DB** works on a developer machine and in cloud sessions. `docker compose up -d --wait mongodb azurite` starts MongoDB and Azurite and waits until they are healthy. Then override both connection strings, because the configured ones may be live:
 
 ```bash
-scripts/local-up.sh
+docker compose up -d --wait mongodb azurite
 Database__ConnectionString='mongodb://admin:admin@localhost:27017/?authSource=admin&directConnection=true' \
 Azure__StorageConnectionString='UseDevelopmentStorage=true' \
 dotnet run --project src/Intellishelf.Api/Intellishelf.Api.csproj --launch-profile http
 ```
+
+In a cloud session, Docker is installed but not running. Start it first: `dockerd >/tmp/dockerd.log 2>&1 &`. If it doesn't come up, read the log: after a VM restart, a stale `/var/run/docker.pid` or `/var/run/docker/containerd/containerd.pid` may need deleting.
 
 **Live DB** works only on a developer machine, because cloud sessions can't reach Atlas. Run the API without the overrides, and it uses `Database:ConnectionString` from .NET user secrets. It reads and writes real data, and creates missing indexes on startup. Never expose secret values.
 
