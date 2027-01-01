@@ -11,8 +11,7 @@ public class FileStorageService(BlobContainerClient containerClient) : IFileStor
     {
         try
         {
-            // Ensure the container exists (create if it doesn't)
-            await containerClient.CreateIfNotExistsAsync();
+            await EnsureContainerExistsAsync();
 
             // Generate a unique filename inside the service
             var uniqueFileName = $"{Guid.NewGuid()}{Path.GetExtension(originalFileName)}";
@@ -47,7 +46,7 @@ public class FileStorageService(BlobContainerClient containerClient) : IFileStor
     {
         try
         {
-            await containerClient.CreateIfNotExistsAsync();
+            await EnsureContainerExistsAsync();
 
             var prefix = $"userFiles/{userId}/";
             var deletedCount = 0;
@@ -74,6 +73,9 @@ public class FileStorageService(BlobContainerClient containerClient) : IFileStor
             return new Error(FileErrorCodes.DeletionFailed, $"Failed to delete user files: {ex.Message}");
         }
     }
+
+    // Browsers load covers by plain URL, so blobs need anonymous read. Listing the container stays private.
+    private Task EnsureContainerExistsAsync() => containerClient.CreateIfNotExistsAsync(PublicAccessType.Blob);
 
     private string ExtractBlobPathFromUrl(string url)
     {
