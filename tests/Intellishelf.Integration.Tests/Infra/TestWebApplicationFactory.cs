@@ -11,7 +11,7 @@ using MongoDB.Driver;
 
 namespace Intellishelf.Integration.Tests.Infra;
 
-internal class TestWebApplicationFactory(MongoDbFixture mongoFixture, AzuriteFixture azuriteFixture, IMongoDatabase? database = null) : WebApplicationFactory<Program>
+internal class TestWebApplicationFactory(MongoDbFixture mongoFixture, AzuriteFixture azuriteFixture, IMongoDatabase? database = null, bool useTestAuth = true) : WebApplicationFactory<Program>
 {
     protected override IHost CreateHost(IHostBuilder builder)
     {
@@ -39,8 +39,11 @@ internal class TestWebApplicationFactory(MongoDbFixture mongoFixture, AzuriteFix
                 services.RemoveAll<IMongoDatabase>();
                 services.AddSingleton(testDatabase);
 
-                services.AddAuthentication("Test")
-                    .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", _ => { });
+                if (useTestAuth)
+                {
+                    services.AddAuthentication("Test")
+                        .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", _ => { });
+                }
             });
 
         return base.CreateHost(builder);

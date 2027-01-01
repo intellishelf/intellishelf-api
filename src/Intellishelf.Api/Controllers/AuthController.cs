@@ -32,6 +32,8 @@ public class AuthController(
         if (!result.IsSuccess)
             return HandleErrorResponse(result.Error);
 
+        await SignInWithCookieAsync(result.Value, registerRequest.Email);
+
         SetRefreshCookie(result.Value.RefreshToken, result.Value.RefreshTokenExpiry);
 
         return Ok(mapper.MapLoginResult(result.Value));
@@ -46,21 +48,7 @@ public class AuthController(
         if (!result.IsSuccess)
             return HandleErrorResponse(result.Error);
 
-        var claims = new[]
-        {
-            new Claim(ClaimTypes.NameIdentifier, result.Value.UserId),
-            new Claim(ClaimTypes.Email, loginRequest.Email)
-        };
-
-        await HttpContext.SignInAsync(
-            AuthConfig.CookieScheme,
-            new ClaimsPrincipal(new ClaimsIdentity(claims, AuthConfig.CookieScheme)),
-            new AuthenticationProperties
-            {
-                IsPersistent = true,
-                ExpiresUtc = result.Value.AccessTokenExpiry
-            }
-        );
+        await SignInWithCookieAsync(result.Value, loginRequest.Email);
 
         SetRefreshCookie(result.Value.RefreshToken, result.Value.RefreshTokenExpiry);
 
@@ -197,6 +185,25 @@ public class AuthController(
         SetRefreshCookie(signInResult.Value.RefreshToken, signInResult.Value.RefreshTokenExpiry);
 
         return Redirect(!string.IsNullOrWhiteSpace(returnUrl) ? returnUrl : "/");
+    }
+
+    private async Task SignInWithCookieAsync(LoginResult loginResult, string email)
+    {
+        var claims = new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, loginResult.UserId),
+            new Claim(ClaimTypes.Email, email)
+        };
+
+        await HttpContext.SignInAsync(
+            AuthConfig.CookieScheme,
+            new ClaimsPrincipal(new ClaimsIdentity(claims, AuthConfig.CookieScheme)),
+            new AuthenticationProperties
+            {
+                IsPersistent = true,
+                ExpiresUtc = loginResult.AccessTokenExpiry
+            }
+        );
     }
 
     private async Task ReplaceUserIdentifier(ClaimsPrincipal principal, string userId)
