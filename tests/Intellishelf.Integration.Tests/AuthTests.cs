@@ -4,6 +4,7 @@ using Intellishelf.Api.Contracts.Auth;
 using Intellishelf.Integration.Tests.Infra;
 using Intellishelf.Integration.Tests.Infra.Fixtures;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 
 namespace Intellishelf.Integration.Tests;
@@ -14,6 +15,7 @@ public sealed class AuthTests : IAsyncLifetime, IDisposable
     private readonly TestWebApplicationFactory _factory;
     private readonly HttpClient _client;
     private readonly MongoDbFixture _mongoDbFixture;
+    private readonly AzuriteFixture _azuriteFixture;
     private const string WeakPassword = "123";
 
     public AuthTests(MongoDbFixture mongoDbFixture, AzuriteFixture azuriteFixture)
@@ -21,6 +23,7 @@ public sealed class AuthTests : IAsyncLifetime, IDisposable
         _factory = new TestWebApplicationFactory(mongoDbFixture, azuriteFixture);
         _client = _factory.CreateClient();
         _mongoDbFixture = mongoDbFixture;
+        _azuriteFixture = azuriteFixture;
     }
 
     [Fact]
@@ -95,6 +98,28 @@ public sealed class AuthTests : IAsyncLifetime, IDisposable
         Assert.NotNull(responseContent);
         Assert.Equal(DefaultTestUsers.Authenticated.Id, responseContent.Id);
         Assert.Equal(DefaultTestUsers.Authenticated.Email, responseContent.Email);
+    }
+
+    [Fact]
+    private async Task GivenNewUser_WhenRegistering_ThenSessionCookieAuthenticatesNextRequest()
+    {
+        // Arrange: real auth schemes, https so the client keeps Secure cookies
+        using var factory = new TestWebApplicationFactory(_mongoDbFixture, _azuriteFixture, useTestAuth: false);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost")
+        });
+        var registerRequest = new RegisterUserRequestContract($"{Guid.NewGuid():N}@test.com", DefaultTestUsers.Authenticated.Password);
+
+        // Act
+        var registerResponse = await client.PostAsJsonAsync("/api/auth/register", registerRequest, TestContext.Current.CancellationToken);
+        var meResponse = await client.GetAsync("/api/auth/me", TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, meResponse.StatusCode);
+        var user = await meResponse.Content.ReadFromJsonAsync<UserResponseContract>(TestContext.Current.CancellationToken);
+        Assert.Equal(registerRequest.Email, user?.Email);
     }
 
     public void Dispose() => _factory.Dispose();

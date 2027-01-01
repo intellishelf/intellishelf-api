@@ -25,7 +25,7 @@ services:
       start_period: 40s
 
   mongodb:
-    image: mongodb/mongodb-atlas-local:8.0
+    image: mongodb/mongodb-atlas-local:9.0
     # The replica set stores this hostname in the data volume.
     hostname: mongodb
     ports:
@@ -35,8 +35,8 @@ services:
       MONGODB_INITDB_ROOT_PASSWORD: admin
       MONGODB_INITDB_DATABASE: intellishelf
     volumes:
-      - mongodb_data:/data/db
-      - mongodb_config:/data/configdb
+      - mongodb9_data:/data/db
+      - mongodb9_config:/data/configdb
 
   azurite:
     image: mcr.microsoft.com/azure-storage/azurite:latest
@@ -49,6 +49,6 @@ services:
       - azurite_data:/data
 
 volumes:
-  mongodb_data:
-  mongodb_config:
+  mongodb9_data:
+  mongodb9_config:
   azurite_data:

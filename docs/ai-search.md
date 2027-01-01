@@ -65,7 +65,7 @@ When a Free account with many books upgrades to Pro, show **Preparing your libra
 - fuzzy `MaxEdits = 1`, `PrefixLength = 2`;
 - `MinimumShouldMatch(1)`, skip/limit pagination and a separate count aggregation.
 
-`MongoIndexSetup.EnsureAsync` runs on API startup and in the integration fixture. It creates missing lexical and vector indexes and waits for them to become ready. Existing indexes are not compared with or updated to match the code; update them separately when their definitions change. The fixture uses **`mongodb/mongodb-atlas-local:latest`** in Testcontainers. Search seeding currently uses a fixed indexing delay.
+`MongoIndexSetup.EnsureAsync` runs on API startup and in the integration fixture. It creates missing lexical and vector indexes and waits for them to become ready. Existing indexes are not compared with or updated to match the code; update them separately when their definitions change. The fixture uses **`mongodb/mongodb-atlas-local:9.0`** in Testcontainers. Search seeding currently uses a fixed indexing delay.
 
 `BookEntity` has an optional `Embedding` field, and `BookSearchIndexes` defines a 1536-dimensional `vector_index`. The vector index does not make vector retrieval live, and 1536 dimensions are not a final model selection. An integration test verifies vector queries against synthetic vectors in MongoDB.
 

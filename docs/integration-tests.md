@@ -11,8 +11,8 @@ initializes the indexes in its MongoDB container, and the API runs in the test p
 authentication. The tests do not use the API's configured remote database, and they do not test
 the API Docker image or Docker Compose.
 
-The fixture uses `mongodb/mongodb-atlas-local:latest` and `mcr.microsoft.com/azure-storage/azurite:latest`.
-Compose uses Atlas Local `:8.0`. The `latest` images can change between runs.
+The fixture uses `mongodb/mongodb-atlas-local:9.0` and `mcr.microsoft.com/azure-storage/azurite:latest`.
+Compose uses the same Atlas Local version. The `latest` Azurite image can change between runs.
 
 ## Troubleshooting
 
