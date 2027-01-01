@@ -9,8 +9,9 @@ Start the API, drive it over HTTP, and stop exactly what you started.
 
 ## Start
 
-Choose local DB or live DB first: see "Local DB and live DB" in `AGENTS.md`. For local DB, run
-`scripts/local-up.sh` and put its two connection-string overrides in front of the command below.
+Choose local DB or live DB first: see "Local DB and live DB" in `AGENTS.md`. For local DB, start
+MongoDB and Azurite as described there, and put the two connection-string overrides in front of the
+command below.
 
 Other configuration comes from `dotnet user-secrets` or environment variables: auth, AI keys, and for
 live DB the database and storage. Check that the keys exist with
