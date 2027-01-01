@@ -14,7 +14,7 @@ dotnet restore Intellishelf.Api.slnx
 # Build the solution
 dotnet build Intellishelf.Api.slnx -c Release
 
-# Run the API locally (requires MongoDB and Azure Storage configuration)
+# Run the API locally (choose a database first, see "Local DB and live DB")
 ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/Intellishelf.Api/Intellishelf.Api.csproj
 
 # Run unit tests
@@ -150,7 +150,24 @@ Api/Controllers|Contracts/{Feature}|Mappers
 
 ## Configuration Management
 
-**Local database:** The API project’s .NET user secrets contain `Database:ConnectionString`; the database name comes from the active environment configuration (for local development, `appsettings.Development.json`). Use the configured connection when inspecting MongoDB; it may point to a shared database. Never expose secret values.
+### Local DB and live DB
+
+The API runs against one of two databases. Use local DB unless the task needs live data.
+
+**Local DB** works on a developer machine and in cloud sessions. `scripts/local-up.sh` starts MongoDB and Azurite in Docker and waits until they are ready. Then override both connection strings, because the configured ones may be live:
+
+```bash
+scripts/local-up.sh
+Database__ConnectionString='mongodb://admin:admin@localhost:27017/?authSource=admin&directConnection=true' \
+Azure__StorageConnectionString='UseDevelopmentStorage=true' \
+dotnet run --project src/Intellishelf.Api/Intellishelf.Api.csproj --launch-profile http
+```
+
+**Live DB** works only on a developer machine, because cloud sessions can't reach Atlas. Run the API without the overrides, and it uses `Database:ConnectionString` from .NET user secrets. It reads and writes real data, and creates missing indexes on startup. Never expose secret values.
+
+Storage is configured separately in `Azure:StorageConnectionString`. Overriding only the database still sends uploads to the live storage account.
+
+The database name comes from the active environment configuration (`appsettings.Development.json` for local development).
 
 **Config Classes:** Define `SectionName` constant, use `required` for mandatory values, nullable for optional (see `DatabaseConfig`, `AiConfig`, `AuthConfig`).
 

@@ -9,9 +9,13 @@ Start the API, drive it over HTTP, and stop exactly what you started.
 
 ## Start
 
-Configuration comes from `dotnet user-secrets` (database, storage, auth, AI keys). Check that the
-keys exist with `dotnet user-secrets list --project src/Intellishelf.Api | cut -d= -f1`; never
-print or copy secret values.
+Choose local DB or live DB first: see "Local DB and live DB" in `AGENTS.md`. For local DB, run
+`scripts/local-up.sh` and put its two connection-string overrides in front of the command below.
+
+Other configuration comes from `dotnet user-secrets` or environment variables: auth, AI keys, and for
+live DB the database and storage. Check that the keys exist with
+`dotnet user-secrets list --project src/Intellishelf.Api | cut -d= -f1`; never print or copy secret
+values.
 
 ```bash
 dotnet run --project src/Intellishelf.Api/Intellishelf.Api.csproj --launch-profile http \
