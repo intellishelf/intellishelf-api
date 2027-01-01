@@ -17,13 +17,13 @@ public class MongoDbFixture : IAsyncLifetime
     public IMongoDatabase Database { get; private set; } = default!;
     public async ValueTask InitializeAsync()
     {
-        _container = new ContainerBuilder("mongodb/mongodb-atlas-local:latest")
+        _container = new ContainerBuilder("mongodb/mongodb-atlas-local:9.0")
             // map container port to a random free host port
             .WithPortBinding(MongoDbPort, assignRandomHostPort: true)
-            // wait until MongoDB inside the container is listening
+            // the image restarts mongod during init, so an open port does not mean ready
             .WithWaitStrategy(
                 Wait.ForUnixContainer()
-                    .UntilInternalTcpPortIsAvailable(MongoDbPort)
+                    .UntilContainerIsHealthy()
             )
             .Build();
 

@@ -61,7 +61,7 @@ public class MongoIndexSetupTests(MongoDbFixture fixture, AzuriteFixture azurite
         var before = (await (await books.SearchIndexes.ListAsync(cancellationToken: TestContext.Current.CancellationToken)).ToListAsync(TestContext.Current.CancellationToken)).Single(x => x["name"] == "default");
         await MongoIndexSetup.EnsureAsync(database, TestContext.Current.CancellationToken);
         var after = (await (await books.SearchIndexes.ListAsync(cancellationToken: TestContext.Current.CancellationToken)).ToListAsync(TestContext.Current.CancellationToken)).Single(x => x["name"] == "default");
-        Assert.Equal(before["latestVersion"], after["latestVersion"]);
+        Assert.Equal(before["latestDefinitionVersion"], after["latestDefinitionVersion"]);
 
         var bookIndexes = await (await books.Indexes.ListAsync(cancellationToken: TestContext.Current.CancellationToken)).ToListAsync(TestContext.Current.CancellationToken);
         Assert.Contains(bookIndexes, x => x["key"].AsBsonDocument.Contains("UserId"));
@@ -106,7 +106,7 @@ public class MongoIndexSetupTests(MongoDbFixture fixture, AzuriteFixture azurite
 
         await MongoIndexSetup.EnsureAsync(fixture.Database, TestContext.Current.CancellationToken);
         var after = await (await books.SearchIndexes.ListAsync(cancellationToken: TestContext.Current.CancellationToken)).ToListAsync(TestContext.Current.CancellationToken);
-        Assert.Equal(vector["latestVersion"], Assert.Single(after, index => index["name"] == "vector_index")["latestVersion"]);
+        Assert.Equal(vector["latestDefinitionVersion"], Assert.Single(after, index => index["name"] == "vector_index")["latestDefinitionVersion"]);
     }
 
     [Fact]
