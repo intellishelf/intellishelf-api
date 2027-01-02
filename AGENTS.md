@@ -163,6 +163,8 @@ Azure__StorageConnectionString='UseDevelopmentStorage=true' \
 dotnet run --project src/Intellishelf.Api/Intellishelf.Api.csproj --launch-profile http
 ```
 
+The `e2e` launch profile has these overrides built in. It runs the API on port 8180 with a separate `intellishelf-e2e` database and blob container. The web repo's `npm run test:e2e` uses it, so keep it local-only.
+
 In a cloud session, Docker is installed but not running. Start it first: `dockerd >/tmp/dockerd.log 2>&1 &`. If it doesn't come up, read the log: after a VM restart, a stale `/var/run/docker.pid` or `/var/run/docker/containerd/containerd.pid` may need deleting.
 
 **Live DB** works only on a developer machine, because cloud sessions can't reach Atlas. Run the API without the overrides, and it uses `Database:ConnectionString` from .NET user secrets. It reads and writes real data, and creates missing indexes on startup. Never expose secret values.
